@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>TikTok Inbox Clone (New Year Theme)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* --- CORE LIGHT MODE VARIABLES --- */
+        :root {
+            --color-primary-bg: #FFFFFF; /* White */
+            --color-secondary-bg: #F5F5F5; /* Light Gray */
+            --color-border: #E5E5E5; /* Very Light Border */
+            --color-text-primary: #111111; /* Black */
+            --color-text-secondary: #777777; /* Dark Gray for secondary text */
+            --color-gift-item-bg: #EEEEEE; /* Light item background */
+            --color-accent-green: #00C89F; /* New Festive Green (Emerald) */
+            --color-accent-gold: #FFD700; /* New Festive Gold */
+            --color-accent-red: #FE2C55; /* Original TikTok Red (Used for Minus/Badges) */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--color-primary-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--color-text-primary);
+        }
+
+        /* Mobile Container Override for Desktop View */
+        .mobile-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: var(--color-primary-bg);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            border: 1px solid var(--color-border);
+        }
+
+        /* --- Scrollbar Hiding Styles --- */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* --- End Scrollbar Hiding Styles --- */
+
+        /* --- NEW YEAR SNOW ANIMATION (BLUE TINT) --- */
+        .snow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 55; /* Snow is at Z-index 55 */
+        }
+
+        .snow:before, .snow:after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-repeat: repeat;
+            pointer-events: none;
+        }
+        .snow:before {
+            /* Changed to light blue tint (150, 150, 255) */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="1.5" fill="rgba(150,150,255,0.15)"/></svg>');
+            background-size: 10px 10px;
+            animation: snowfall 15s linear infinite;
+        }
+        
+        .snow:after {
+            /* Changed to light blue tint (150, 150, 255) */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="1.0" fill="rgba(150,150,255,0.1)"/></svg>');
+            background-size: 15px 15px;
+            animation: snowfall 10s linear infinite reverse;
+        }
+
+        @keyframes snowfall {
+            0% { background-position: 0 0; }
+            100% { background-position: 500px 1000px; }
+        }
+        /* --- END SNOW ANIMATION --- */
+
+
+        /* Festive MERRIMENT animation for the gift icon/trigger */
+        @keyframes merriment {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05);
+            }
+        }
+        .merriment-pulse {
+            animation: merriment 1.5s ease-in-out infinite;
+        }
+
+        /* --- FIREWORKS ANIMATION STYLES (ENHANCED) --- */
+        .fireworks-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: visible;
+        }
+
+        .firework {
+            position: absolute;
+            width: 8px; /* Bigger particles */
+            height: 8px;
+            border-radius: 50%;
+            opacity: 0;
+            animation: explode 1s ease-out; /* Longer, slower explosion */
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx, 0), var(--ty, 0)) scale(0.1);
+                opacity: 0;
+            }
+        }
+        /* --- END FIREWORKS --- */
+
+        /* Custom styles for the TikTok create button */
+        .tiktok-create-button {
+            width: 44px;
+            height: 30px;
+            background-color: var(--color-text-primary); /* Black box */
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tiktok-create-button::before,
+        .tiktok-create-button::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+        .tiktok-create-button::before {
+            background-color: #25f4ee;
+            transform: translateX(-4px);
+        }
+        .tiktok-create-button::after {
+            background-color: var(--color-accent-red);
+            transform: translateX(4px);
+        }
+        .tiktok-create-button svg {
+            color: white; /* White icon inside black box */
+        }
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Gift Selection Page Styles */
+        #gift-page {
+            --primary-color: var(--color-accent-red);
+            --background-light: var(--color-primary-bg);
+            --item-bg-light: var(--color-gift-item-bg);
+            --text-dark: var(--color-text-primary);
+            --text-light: var(--color-text-secondary);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-light);
+            color: var(--color-text-primary);
+            z-index: 50;
+        }
+        .gift-grid-container-wrapper {
+             /* Added relative positioning to contain the absolute bow */
+             position: relative; 
+             flex-grow: 1;
+             overflow-y: auto;
+        }
+        .gift-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            /* UPDATED: Increased top padding to push gifts lower */
+            padding: 5rem 1rem 1rem 1rem; 
+        }
+        .gift-item {
+            background-color: var(--color-gift-item-bg);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            transition: transform 0.1s, border-color 0.2s, background-color 0.2s;
+            cursor: pointer;
+            border: 1px solid transparent; /* Ensure border space is always present */
+            position: relative; /* Added for crown positioning */
+        }
+        .gift-item:active {
+            transform: scale(0.95);
+        }
+        .gift-item img {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            margin-bottom: 0.25rem;
+        }
+        .gift-item .gift-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+            height: 2rem;
+            overflow: hidden;
+            color: var(--color-text-primary);
+            line-height: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .add-btn, .quantity-selector {
+            margin-top: 0.5rem;
+            width: 100%;
+        }
+        .add-btn {
+            background-color: #CCCCCC; /* Light gray button */
+            color: var(--color-text-primary);
+            border: 1px solid #BBBBBB;
+            padding: 0.2rem 0;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .add-btn:disabled {
+            background-color: #DDDDDD;
+            color: #AAAAAA;
+            cursor: not-allowed;
+            border-color: #CCCCCC;
+        }
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #CCCCCC; /* Light selector bg */
+            border-radius: 999px;
+            padding: 2px;
+        }
+        .quantity-btn {
+            background-color: var(--color-accent-green); /* Festive Green */
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            font-size: 12px;
+        }
+        .quantity-btn.minus {
+            background-color: var(--color-accent-red); /* TikTok Red */
+            color: white;
+        }
+        .quantity-display {
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: var(--color-text-primary);
+        }
+        .gift-footer {
+            background-color: var(--color-secondary-bg);
+            border-top: 1px solid var(--color-border);
+        }
+        .get-btn {
+            background-color: var(--color-accent-green); /* Festive Green */
+            transition: opacity 0.2s;
+        }
+        .get-btn:active {
+            opacity: 0.8;
+        }
+        .get-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--color-accent-green);
+        }
+        
+        /* Modal and Toast Styles */
+        .modal-container {
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             display: flex;
+             justify-content: center;
+             align-items: center;
+             z-index: 1000;
+             pointer-events: none;
+        }
+        .modal-container:not(.hidden) {
+            pointer-events: all;
+        }
+
+        #success-toast {
+            /* Now needs pointer-events: all when visible for manual dismissal */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(0,0,0,0.75);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            gap: 0.75rem;
+            transform: translate(-50%, -40%);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        #success-toast.visible {
+            opacity: 1;
+            pointer-events: all; /* Important for clicking to dismiss */
+            transform: translate(-50%, -50%);
+        }
+        .checkmark {
+            /* ГАЛОЧКА ТЕПЕР ІДЕАЛЬНО КРУГЛА */
+            width: 24px;
+            height: 24px;
+            border-radius: 50%; 
+            display: grid;
+            place-items: center;
+            background-color: var(--color-accent-green); /* Festive Green Checkmark */
+            flex-shrink: 0; /* Ensures it maintains size and roundness */
+        }
+        .checkmark::after {
+            content: '';
+            width: 6px;
+            height: 12px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin-bottom: 2px;
+        }
+        
+        /* Animation Styles */
+        .flying-gift {
+            position: fixed;
+            z-index: 1001;
+            transition: transform 0.6s cubic-bezier(0.5, -0.5, 1, 1), opacity 0.6s ease-out;
+            pointer-events: none;
+            border-radius: 8px; /* Added for smoother visual */
+            overflow: hidden; /* Added for smoother visual */
+        }
+        .flying-gift img {
+             width: 100%;
+             height: 100%;
+             object-fit: contain;
+        }
+        .flying-gift-out {
+            position: fixed;
+            z-index: 1001;
+            width: 35px;
+            height: 35px;
+            transition: transform 1s cubic-bezier(0.17, 0.67, 0.83, 0.67), opacity 1s ease-out;
+            pointer-events: none;
+        }
+        @keyframes pulse-box {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .box-pulse {
+            animation: pulse-box 0.4s ease-in-out;
+        }
+
+        /* --- SANTA HAT STYLES (NEW - Image Based) --- */
+        .modal-content-wrapper {
+            position: relative;
+            padding-top: 0; 
+        }
+        .festive-modal-box {
+             /* Garland layers (Green, Red) and inner gold border */
+            box-shadow: 0 0 0 8px var(--color-accent-green), 0 0 0 16px var(--color-accent-red); 
+            border: 3px solid var(--color-accent-gold); /* Inner frame */
+            transition: all 0.3s;
+            position: relative;
+        }
+        #santa-hat-image {
+            position: absolute;
+            /* HORIZONTAL CENTERING: left: 50% and translateX(-50%) */
+            left: 50%;
+            /* ROTATION CHANGE: -8deg */
+            transform: translateX(-50%) rotate(-8deg); 
+            z-index: 50;
+            width: 150px; 
+            filter: drop-shadow(0 8px 10px rgba(0,0,0,0.4));
+        }
+        .modal-header-container {
+            position: relative;
+            z-index: 10;
+        }
+        /* --- END SANTA HAT STYLES --- */
+        
+        /* --- FESTIVE BOW STYLES --- */
+        #festive-bow-image {
+            position: absolute;
+            top: -20px; /* Overlap the grid content */
+            left: 0;
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            z-index: 5; /* Ensure it's above the gift items */
+            pointer-events: none;
+        }
+        /* --- NEW GIFT BOX IMAGE STYLES --- */
+        #gift-box-image {
+            width: 48px; /* Adjust size as needed */
+            height: 48px; /* Adjust size as needed */
+            object-fit: contain;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2)); /* Add a subtle shadow */
+            transition: transform 0.2s ease-in-out;
+        }
+        .box-pulse #gift-box-image {
+             animation: pulse-box 0.4s ease-in-out;
+        }
+        /* Hide the old FontAwesome icon when the image is present */
+        #gift-box-container .fa-gift {
+            display: none;
+        }
+
+        /* --- NEW CROWN BADGE STYLES (CENTERED) --- */
+        .gift-badge-crown {
+            position: absolute;
+            top: -20px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 30px; 
+            height: 30px;
+            z-index: 10; 
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+        }
+    </style>
+</head>
+<body>
+    <!-- Main container mimicking a phone screen --><div class="mobile-container bg-white text-black">
+        
+        <!-- NEW YEAR SNOW EFFECT --><div class="snow"></div>
+
+        <!-- Inbox Page --><div id="inbox-page" class="flex flex-col h-full w-full">
+            <!-- Header --><header class="flex items-center justify-between p-4 border-b border-[var(--color-border)] bg-white sticky top-0 z-10 text-[var(--color-text-primary)]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <h1 class="text-xl font-bold">Inbox</h1>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </header>
+
+            <!-- Main Content Area --><main class="flex-grow overflow-y-auto hide-scrollbar">
+                
+                <!-- Stories Section --><section class="p-4 flex items-center space-x-4 overflow-x-auto hide-scrollbar border-b border-[var(--color-border)]">
+                    <div class="flex flex-col items-center flex-shrink-0">
+                        <div class="relative">
+                            <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center">
+                                <span class="text-3xl font-bold text-cyan-500">d</span>
+                            </div>
+                            <!-- Festive border for Stories --><div class="absolute -bottom-1 -right-1 rounded-full w-6 h-6 flex items-center justify-center border-2 border-white" style="background: linear-gradient(45deg, var(--color-accent-red), var(--color-accent-green));">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v8m0 0v8m0-8h8m-8 0H4" />
+                                </svg>
+                            </div>
+                            <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-gray-100 shadow-md border border-gray-300 rounded-md px-2 py-0.5 text-[10px] whitespace-nowrap text-gray-700">
+                                Coffee or Tea?
+                            </div>
+                        </div>
+                        <span class="text-xs mt-2 text-gray-600">Create</span>
+                    </div>
+                    <div class="flex flex-col items-center flex-shrink-0">
+                        <div class="relative">
+                            <img src="https://placehold.co/64x64/f97316/333333?text=Obi" class="w-16 h-16 rounded-full border-2 border-pink-500 p-0.5 object-cover" alt="Story preview">
+                        </div>
+                        <span class="text-xs mt-2 text-gray-600">Obi and Cas...</span>
+                    </div>
+                     <div class="flex flex-col items-center flex-shrink-0">
+                        <div class="relative">
+                            <img src="https://placehold.co/64x64/3b82f6/ffffff?text=User" class="w-16 h-16 rounded-full border-2 border-pink-500 p-0.5 object-cover" alt="Story preview">
+                        </div>
+                        <span class="text-xs mt-2 text-gray-600">User123</span>
+                    </div>
+                </section>
+
+                <!-- Notifications List --><ul class="px-2 pb-20">
+                    <!-- TikTok Gift Trigger (MERRY MERRIMENT PULSE) --><!-- FIXED Z-INDEX ISSUE: Increased z-index to 60 to be above snow (z-55) --><li id="gift-trigger" class="flex items-center p-2 rounded-lg bg-red-100/50 hover:bg-red-200 cursor-pointer mb-1 border border-red-300/50 merriment-pulse" style="z-index: 60;">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mr-3 bg-white shadow-sm overflow-hidden">
+                             <img src='https://cdn-icons-png.flaticon.com/512/4213/4213958.png' alt='TikTok Gift' class="w-8 h-8 object-contain"/>
+                        </div>
+                        <div class="flex-grow">
+                            <p class="text-sm font-semibold text-[var(--color-text-primary)]">New Year Gifts</p>
+                            <p class="text-xs text-gray-600 truncate">Tap to collect your festive gifts!</p>
+                        </div>
+                        <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                    </li>
+                    
+                    <!-- New followers --><li class="flex items-center p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
+                        <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mr-3 text-white">
+                             <i class="fas fa-user-friends text-xl"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <p class="text-sm font-semibold text-[var(--color-text-primary)]">New followers</p>
+                            <p class="text-xs text-gray-600 truncate">Heartyhazza ❤️😘 started following you</p>
+                        </div>
+                        <span class="text-xs text-gray-500">2h</span>
+                    </li>
+                    
+                    <!-- Activity --><li class="flex items-center p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
+                        <div class="w-12 h-12 bg-pink-600 rounded-full flex items-center justify-center mr-3 text-white">
+                            <i class="fas fa-heart text-xl"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <p class="text-sm font-semibold text-[var(--color-text-primary)]">Activity</p>
+                            <p class="text-xs text-gray-600 truncate">Amir, K.L. ✨ and 2 others liked your video</p>
+                        </div>
+                        <span class="text-xs text-gray-500">5h</span>
+                    </li>
+                    
+                    <!-- System notifications --><li class="flex items-center p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
+                        <div class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center mr-3 text-white">
+                             <i class="fas fa-bell text-xl"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <p class="text-sm font-semibold text-[var(--color-text-primary)]">System notifications</p>
+                            <p class="text-xs text-gray-600 truncate">Account updates: Wallet security alert</p>
+                        </div>
+                         <span class="text-xs text-gray-500">1d</span>
+                    </li>
+
+                     <!-- Random Message 1 --><li class="flex items-center p-2 rounded-lg hover:bg-gray-100 cursor-pointer">
+                        <div class="w-12 h-12 bg-gray-400 rounded-full overflow-hidden mr-3">
+                            <img src="https://placehold.co/48x48/ffcc00/000000?text=A" alt="User" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-grow">
+                            <p class="text-sm font-semibold text-[var(--color-text-primary)]">Alex Johnson</p>
+                            <p class="text-xs text-gray-600 truncate">Loved that new transition video!</p>
+                        </div>
+                         <i class="far fa-comment text-gray-500"></i>
+                    </li>
+                </ul>
+            </main>
+
+            <!-- Bottom Navigation Bar (Festive and Translated back to English) --><footer class="flex items-center justify-around py-3 border-t border-[var(--color-border)] bg-white">
+                <a href="#" class="flex flex-col items-center text-gray-500 hover:text-black w-1/5 text-[10px]">
+                    <i class="fas fa-home text-xl mb-1"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#" class="flex flex-col items-center text-gray-500 hover:text-black w-1/5 text-[10px]">
+                    <i class="fas fa-compass text-xl mb-1"></i>
+                    <span>Discover</span>
+                </a>
+                <div class="tiktok-create-button">
+                    <!-- CHANGED: text-black to text-white for the authentic TikTok look --><i class="fas fa-plus text-white"></i>
+                </div>
+                <a href="#" class="flex flex-col items-center text-[var(--color-accent-green)] font-bold w-1/5 text-[10px] relative">
+                    <i class="fas fa-comment-dots text-xl mb-1"></i>
+                    <span>Inbox</span>
+                    <span class="absolute top-0 right-4 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a href="#" class="flex flex-col items-center text-gray-500 hover:text-black w-1/5 text-[10px]">
+                    <i class="far fa-user text-xl mb-1"></i>
+                    <span>Profile</span>
+                </a>
+            </footer>
+        </div>
+
+        <!-- Gift Page --><div id="gift-page" class="hidden absolute top-0 left-0 w-full h-full bg-white flex flex-col">
+            <!-- HEADER: Changed p-4 to py-3 px-4 to raise the title slightly --><header class="flex items-center justify-between py-3 px-4 absolute top-0 left-0 w-full z-20 border-b border-[var(--color-border)] bg-white/95 backdrop-blur-sm">
+                <button id="back-button" class="cursor-pointer text-[var(--color-text-primary)] w-10 h-10 flex items-center justify-start">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1 class="text-lg font-bold text-[var(--color-text-primary)]">Select Gifts</h1>
+                <div class="w-10 h-10"></div> <!-- Spacer for centering --></header>
+            
+            <!-- MAIN CONTENT AREA --><main class="flex-grow flex flex-col pt-[60px] overflow-hidden relative">
+                
+                <!-- Wrapper for the gift grid and the overlapping bow --><div id="gift-grid-container-wrapper" class="gift-grid-container-wrapper hide-scrollbar">
+                    
+                    <!-- FESTIVE BOW IMAGE (Absolute positioned to overlap the grid) --><img id="festive-bow-image" src="https://i.postimg.cc/8PmXHcGH/pngwing-com-(7).png" alt="Festive Bow Ribbon">
+                 
+                    <!-- Applied hide-scrollbar here for vertical scrolling --><!-- Note: The gift-grid class now includes padding-top to compensate for the overlapping bow --><div id="gift-grid-container" class="gift-grid">
+                        <!-- Gifts will be generated by JS --></div>
+                </div>
+
+                 <!-- Gradient fade at bottom of list (from light to transparent) --><div class="absolute bottom-[80px] left-0 w-full h-8 bg-gradient-to-t from-white to-transparent pointer-events-none z-10"></div>
+
+                 <footer class="gift-footer p-4 flex items-center justify-between mt-auto shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] bg-[var(--color-secondary-bg)]">
+                    <div id="gift-box-container" class="flex items-center space-x-3 pl-2 relative">
+                        <div class="relative">
+                            <!-- UPDATED: Replaced FontAwesome icon with image --><img id="gift-box-image" src="https://i.postimg.cc/65bntxLF/pngwing-com-(8).png" alt="Gift Box">
+                            <div id="gift-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border border-white"></div>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">TOTAL</span>
+                            <p id="total-amount" class="text-2xl font-bold leading-none text-[var(--color-text-primary)]">0</p>
+                        </div>
+                    </div>
+                    
+                    <button id="get-btn" class="get-btn text-white font-bold py-2.5 px-10 rounded-full text-sm shadow-md transform active:scale-95 transition-all" disabled>Get</button>
+                </footer>
+            </main>
+
+            <!-- Success Toast (Updated to be simpler) --><div id="success-toast">
+                <!-- Fireworks container added here --><div id="fireworks-container" class="fireworks-container"></div>
+                <div class="flex items-center z-10"> <!-- Ensure content is above fireworks -->
+                    <div class="checkmark"></div>
+                    <span class="font-medium ml-3">Successfully Sent</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Username Confirmation Modal (New) --><div id="username-modal" class="modal-container hidden">
+            <div class="bg-black/40 absolute top-0 left-0 w-full h-full"></div> <!-- Lighter overlay -->
+            
+            <!-- Wrapper for the Hat and Modal Content --><div class="modal-content-wrapper relative z-10 w-11/12 max-w-xs"> 
+                
+                <!-- SANTA HAT IMAGE ELEMENT - The CSS handles horizontal centering, rotation is set to -8deg --><img id="santa-hat-image" src="https://i.postimg.cc/QtZMh0yS/pngwing-com-(6).png" alt="Santa Hat Decoration" class="absolute z-50">
+                <!-- END SANTA HAT -->
+
+                <!-- Modal Content with Festive Garland Border --><div class="bg-white rounded-xl p-6 shadow-2xl text-center festive-modal-box">
+                    <div class="modal-header-container">
+                        <h2 id="modal-title" class="text-lg font-semibold mb-4 text-[var(--color-text-primary)]">Enter TikTok Username</h2>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Please confirm your TikTok username to proceed with sending gifts.</p>
+                    <input type="text" id="tiktok-username-input" placeholder="@yourusername" class="w-full p-3 rounded-lg bg-gray-100 border border-gray-300 text-[var(--color-text-primary)] placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-green)] mb-4">
+                    <div class="flex justify-between space-x-3">
+                        <!-- Cancel button changed to festive red --><button id="modal-cancel-btn" class="w-1/2 py-2 rounded-full bg-[var(--color-accent-red)] text-white font-medium hover:bg-[#c22045] transition">Cancel</button>
+                        <!-- Confirm button uses festive green --><button id="modal-confirm-btn" class="w-1/2 py-2 rounded-full bg-[var(--color-accent-green)] text-white font-medium hover:bg-[#00a880] transition disabled:opacity-50" disabled>Confirm</button>
+                    </div>
+                    <p id="username-error" class="text-red-500 text-xs mt-3 hidden">Please enter a valid username (start with @).</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA AND HELPER FUNCTIONS ---
+        
+        // Gifts Data (Global) - UPDATED NAMES
+        const giftsData = [
+            // { id, name, img, quantity }
+            { id: 1, name: 'TikTok Universe', img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp', quantity: 0 },
+            { id: 2, name: "Valerian's Oath", img: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/27408e0429e288fc735e9f010da9fcf3.png~tplv-obj.webp', quantity: 1 },
+            { id: 3, name: "Adam’s Dream", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/9a586391fbb1e21621c4203e5563a9e0~tplv-obj.webp', quantity: 0 },
+            { id: 4, name: "Flame Towers", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/7e76f2366a3124b2f65d3903854dadb7.png~tplv-obj.webp', quantity: 0 },
+            { id: 5, name: "TikTok Stars", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b1667c891ed39fd68ba7252fff7a1e7c~tplv-obj.webp', quantity: 0 },
+            { id: 6, name: "Leon and Lion", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a291aedacf27d22c3fd2d83575d2bee9~tplv-obj.webp', quantity: 0 },
+            { id: 7, name: "Dragon Flame", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/89b4d1d93c1cc614e3a0903ac7a94e0c~tplv-obj.webp', quantity: 0 },
+            // FIXED URL: Restored the correct URL for TikTok Universe+
+            { id: 8, name: "TikTok Universe+", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b13105782e8bf8fbefaa83b7af413cee~tplv-obj.webp', quantity: 0 },
+            { id: 9, name: "Level Ship", img: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/aca72c59f99d08b0c0d1cd6cc79dbb16.png~tplv-obj.webp', quantity: 0 },
+            { id: 10, name: "Thunder Falcon", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/26f3fbcda383e6093a19b8e7351a164c~tplv-obj.webp', quantity: 0 },
+            { id: 11, name: "Future Journey", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/dd615b15ed696ee886064d5415dab688.png~tplv-obj.webp', quantity: 0 },
+            { id: 12, name: "Infinite Heart", img: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/de31974d7a94525c6f31872b5b38f76e.png~tplv-obj.webp', quantity: 0 },
+            { id: 13, name: "Amusement Park", img: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/12ecc01c2984c5d85bb508e80103a3cb.png~tplv-obj.webp', quantity: 0 },
+        ];
+
+        // Crown image URL
+        const CROWN_IMAGE_URL = 'https://i.postimg.cc/sgDzPbt8/pngwing-com-(9).png';
+
+        // --- MAIN APPLICATION LOGIC (INITIALIZED AFTER DOM LOAD) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Element References (Fetched inside DOMContentLoaded for reliability) ---
+            const inboxPage = document.getElementById('inbox-page');
+            const giftPage = document.getElementById('gift-page');
+            const giftTrigger = document.getElementById('gift-trigger');
+            const backButton = document.getElementById('back-button');
+
+            // Modal & Toast Elements
+            const usernameModal = document.getElementById('username-modal');
+            const modalCancelBtn = document.getElementById('modal-cancel-btn');
+            const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+            const usernameInput = document.getElementById('tiktok-username-input');
+            const usernameError = document.getElementById('username-error');
+            const successToast = document.getElementById('success-toast');
+            const fireworksContainer = document.getElementById('fireworks-container');
+            const santaHatImage = document.getElementById('santa-hat-image');
+            const modalTitle = document.getElementById('modal-title');
+
+
+            // Gift Page Elements
+            const giftGridContainer = document.getElementById('gift-grid-container');
+            const totalAmountEl = document.getElementById('total-amount');
+            const getBtn = document.getElementById('get-btn');
+            const giftBoxContainer = document.getElementById('gift-box-container');
+            
+            if (!giftGridContainer) return;
+            
+            // --- UI Helper Functions (Scoped to DOMContentLoaded) ---
+            
+            function getRandomColor() {
+                // Festive Colors: Gold, Red, Green, White, Purple
+                const colors = ['#FFD700', '#FE2C55', '#00C89F', '#FFFFFF', '#6A5ACD'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+            
+            function launchFireworks() {
+                // Clear previous fireworks
+                if (fireworksContainer) fireworksContainer.innerHTML = '';
+
+                const numParticles = 50; // Doubled particles for stronger effect
+                const radius = 150; // Increased radius for bigger explosion
+                
+                // Get center of the toast
+                const toastRect = successToast.getBoundingClientRect();
+                const centerX = toastRect.width / 2;
+                const centerY = toastRect.height / 2;
+                
+                for (let i = 0; i < numParticles; i++) {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.backgroundColor = getRandomColor();
+
+                    // Calculate translation (TX, TY)
+                    const angle = Math.random() * 2 * Math.PI;
+                    const spread = 0.5 + Math.random() * 0.7; // Wider spread distance
+                    const tx = Math.cos(angle) * radius * spread;
+                    const ty = Math.sin(angle) * radius * spread;
+
+                    // Set start position (center of the relative container)
+                    firework.style.left = `${centerX}px`;
+                    firework.style.top = `${centerY}px`;
+                    
+                    // Set CSS variables for the animation
+                    firework.style.setProperty('--tx', `${tx}px`);
+                    firework.style.setProperty('--ty', `${ty}px`);
+                    
+                    // Apply delay
+                    firework.style.animationDelay = `${Math.random() * 0.2}s`;
+                    
+                    if (fireworksContainer) fireworksContainer.appendChild(firework);
+                    
+                    // Remove particle after animation
+                    setTimeout(() => firework.remove(), 1000);
+                }
+            }
+
+
+            function showToast(toastElement, message) {
+                const span = toastElement.querySelector('span');
+                if (message) span.textContent = message;
+                
+                // 1. Show the toast
+                toastElement.classList.add('visible');
+                
+                // 2. Launch fireworks when toast appears
+                launchFireworks();
+
+                // 3. REMOVED: Removed the setTimeout to make the toast persistent as requested.
+                // The user must now click the toast to dismiss it.
+            }
+            
+            function updateTotal() {
+                let totalQuantity = 0;
+
+                giftsData.forEach(gift => {
+                    totalQuantity += gift.quantity;
+                });
+                
+                totalAmountEl.textContent = totalQuantity;
+
+                const isAnySelected = totalQuantity > 0;
+                
+                // Update Get button state based only on quantity
+                getBtn.disabled = !isAnySelected;
+            }
+
+            function animateGiftToBox(startElement) {
+                // Find the image source element if the startElement is the whole gift item
+                const sourceElement = startElement.tagName === 'IMG' ? startElement : startElement.querySelector('img:not(.gift-badge-crown)');
+                if (!sourceElement) return;
+
+                const flyingGift = document.createElement('div');
+                const imgClone = sourceElement.cloneNode(true);
+                flyingGift.appendChild(imgClone);
+
+                const startRect = sourceElement.getBoundingClientRect();
+                const endRect = giftBoxContainer.getBoundingClientRect();
+
+                flyingGift.classList.add('flying-gift');
+                document.body.appendChild(flyingGift);
+
+                // Set initial position and size
+                flyingGift.style.left = `${startRect.left}px`;
+                flyingGift.style.top = `${startRect.top}px`;
+                flyingGift.style.width = `${startRect.width}px`;
+                flyingGift.style.height = `${startRect.height}px`;
+
+                flyingGift.getBoundingClientRect(); // Trigger reflow
+
+                // Calculate end position (centered on the gift box)
+                const endX = endRect.left + (endRect.width / 2) - (startRect.width / 2);
+                const endY = endRect.top + (endRect.height / 2) - (startRect.height / 2);
+
+                // Apply transition target
+                flyingGift.style.transform = `translate(${endX - startRect.left}px, ${endY - startRect.top}px) scale(0.2)`;
+                flyingGift.style.opacity = '0.5';
+
+                setTimeout(() => {
+                    flyingGift.remove();
+                    // Trigger pulse animation on the gift box image
+                    const giftIcon = giftBoxContainer.querySelector('#gift-box-image');
+                    if (giftIcon) {
+                        giftIcon.classList.add('box-pulse');
+                        giftIcon.addEventListener('animationend', () => {
+                             giftIcon.classList.remove('box-pulse');
+                        }, { once: true });
+                    }
+                }, 600);
+            }
+
+            function renderGifts() {
+                giftGridContainer.innerHTML = '';
+                giftsData.forEach(gift => {
+                    const item = document.createElement('div');
+                    item.className = 'gift-item';
+                    item.dataset.id = gift.id;
+
+                    // New Year Selection Style: Gold border, light green tint
+                    if(gift.quantity > 0) {
+                        item.style.border = "1px solid var(--color-accent-gold)";
+                        item.style.backgroundColor = "rgba(0, 200, 159, 0.1)"; // Light green tint
+                    } else {
+                         item.style.border = "1px solid transparent"; // Maintain layout stability
+                         item.style.backgroundColor = "var(--color-gift-item-bg)";
+                    }
+
+                    let actionHtml;
+                    if (gift.quantity > 0) {
+                        actionHtml = `
+                            <div class="quantity-selector">
+                                <button class="quantity-btn minus" style="background-color: var(--color-accent-red);"><i class="fas fa-minus"></i></button>
+                                <span class="quantity-display">${gift.quantity}</span>
+                                <button class="quantity-btn plus" style="background-color: var(--color-accent-green);"><i class="fas fa-plus"></i></button>
+                            </div>
+                        `;
+                    } else {
+                        actionHtml = `<button class="add-btn">Add</button>`;
+                    }
+
+                    item.innerHTML = `
+                        <!-- NEW: Crown/Badge Image (Centered by CSS: left: 50%, transform: translateX(-50%)) -->
+                        <img src="${CROWN_IMAGE_URL}" alt="Crown Badge" class="gift-badge-crown">
+                        <!-- END NEW -->
+                        <img src="${gift.img}" alt="${gift.name}">
+                        <p class="gift-name">${gift.name}</p>
+                        <p class="text-xs text-gray-400 font-medium"></p>
+                        ${actionHtml}
+                    `;
+                    giftGridContainer.appendChild(item);
+                });
+                updateTotal();
+            }
+
+            function processTransaction(username) {
+                let totalQuantity = 0;
+
+                giftsData.forEach(gift => {
+                    totalQuantity += gift.quantity;
+                });
+
+                if (totalQuantity === 0) return;
+
+                // Show success toast with confirmation
+                showToast(successToast, `Sent ${totalQuantity} gifts to ${username}!`);
+
+                // Animate gifts flying out
+                const boxRect = giftBoxContainer.getBoundingClientRect();
+                let delayCounter = 0;
+                
+                giftsData.forEach(gift => {
+                    if (gift.quantity > 0) {
+                        const particles = Math.min(gift.quantity, 5);
+                        
+                        for (let i = 0; i < particles; i++) {
+                            const flyingGift = document.createElement('img');
+                            flyingGift.src = gift.img;
+                            flyingGift.className = 'flying-gift-out';
+                            document.body.appendChild(flyingGift);
+
+                            flyingGift.style.left = `${boxRect.left + (boxRect.width / 2) - 15}px`;
+                            flyingGift.style.top = `${boxRect.top + (boxRect.height / 2) - 15}px`;
+                            
+                            const angle = Math.random() * Math.PI * 2;
+                            const velocity = 100 + Math.random() * 100;
+                            const tx = Math.cos(angle) * velocity;
+                            const ty = Math.sin(angle) * velocity - 200; // Shoot up slightly
+                            
+                            const randomDelay = delayCounter * 0.1;
+                            delayCounter++;
+
+                            requestAnimationFrame(() => {
+                                flyingGift.style.transition = `all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${randomDelay}s`;
+                                flyingGift.style.transform = `translate(${tx}px, ${ty}px) rotate(${Math.random() * 360}deg) scale(0.1)`;
+                                flyingGift.style.opacity = '0';
+                            });
+
+                            setTimeout(() => {
+                                flyingGift.remove();
+                            }, 1000 + (randomDelay * 1000));
+                        }
+                    }
+                });
+                
+                // Reset quantities after animation starts
+                setTimeout(() => {
+                    giftsData.forEach(gift => gift.quantity = 0);
+                    renderGifts();
+                }, 500);
+            }
+
+            // --- INBOX/BACK BUTTONS ---
+            giftTrigger.addEventListener('click', () => {
+                inboxPage.classList.add('hidden');
+                giftPage.classList.remove('hidden');
+                // Ensure gifts are rendered when opening the page
+                renderGifts();
+            });
+
+            backButton.addEventListener('click', () => {
+                giftPage.classList.add('hidden');
+                inboxPage.classList.remove('hidden');
+            });
+
+            // --- GIFT GRID INTERACTION (Event Delegation) ---
+            giftGridContainer.addEventListener('click', e => {
+                // Find the closest button or the gift item container itself
+                const target = e.target.closest('button') || e.target.closest('.gift-item');
+                if (!target) return;
+                
+                const giftItem = target.closest('.gift-item');
+                if (!giftItem) return;
+                
+                const giftImg = giftItem.querySelector('img:not(.gift-badge-crown)'); // Exclude the crown image
+                const giftId = parseInt(giftItem.dataset.id);
+                const gift = giftsData.find(g => g.id === giftId);
+                
+                if (!gift) return;
+
+                // Handle Add Button or Plus Button
+                if (target.classList.contains('add-btn') || target.classList.contains('plus')) {
+                    
+                    if (target.classList.contains('add-btn')) gift.quantity = 1;
+                    else gift.quantity++;
+                    
+                    // Animate to the gift box, using the gift item itself as the source for coordinates
+                    animateGiftToBox(giftItem);
+                    renderGifts();
+
+                }
+                // Handle Minus Button
+                else if (target.classList.contains('minus')) {
+                    gift.quantity--;
+                    if (gift.quantity < 0) gift.quantity = 0;
+                    renderGifts();
+                }
+                // Handle click directly on the gift item (acting like an add button)
+                else if (target.classList.contains('gift-item')) {
+                    if (gift.quantity === 0) {
+                        gift.quantity = 1;
+                        animateGiftToBox(giftItem);
+                    } else {
+                        gift.quantity++;
+                        animateGiftToBox(giftItem);
+                    }
+                    renderGifts();
+                }
+            });
+            
+            // --- GET BUTTON LOGIC: SHOW MODAL ---
+            getBtn.addEventListener('click', () => {
+                let totalQuantity = 0;
+
+                giftsData.forEach(gift => {
+                    totalQuantity += gift.quantity;
+                });
+
+                if (totalQuantity === 0) return;
+                
+                // Show the username modal
+                usernameModal.classList.remove('hidden');
+                
+                // Dynamically position the hat
+                const titleRect = modalTitle.getBoundingClientRect();
+                const modalWrapperRect = usernameModal.querySelector('.modal-content-wrapper').getBoundingClientRect();
+                
+                // Horizontal centering is handled by CSS (left: 50% / translateX(-50%))
+                // Only set the dynamic top position relative to the modal wrapper
+                santaHatImage.style.top = `${titleRect.top - modalWrapperRect.top - 100}px`; // Adjust Y position manually
+
+                // Reset input/error state
+                usernameInput.value = '';
+                modalConfirmBtn.disabled = true;
+                usernameError.classList.add('hidden');
+                usernameInput.focus();
+            });
+
+            // --- MODAL EVENT HANDLERS ---
+            modalCancelBtn.addEventListener('click', () => {
+                usernameModal.classList.add('hidden');
+            });
+
+            usernameInput.addEventListener('input', () => {
+                const username = usernameInput.value.trim();
+                // Check if username starts with '@' and is longer than just '@'
+                const isValid = username.startsWith('@') && username.length > 1;
+
+                if (isValid) {
+                    modalConfirmBtn.disabled = false;
+                    usernameError.classList.add('hidden');
+                } else {
+                    modalConfirmBtn.disabled = true;
+                    // Only show error if user has typed something that isn't valid
+                    if (username.length > 0 && !isValid) {
+                         usernameError.classList.remove('hidden');
+                    } else {
+                         usernameError.classList.add('hidden');
+                    }
+                }
+            });
+
+            modalConfirmBtn.addEventListener('click', () => {
+                const username = usernameInput.value.trim();
+                if (username.startsWith('@') && username.length > 1) {
+                    usernameModal.classList.add('hidden');
+                    processTransaction(username); // This triggers the toast and fireworks
+                } else {
+                    usernameError.classList.remove('hidden');
+                }
+            });
+
+            // --- Manual toast dismissal listener ---
+            successToast.addEventListener('click', () => {
+                // Allows user to click anywhere on the toast to close it
+                successToast.classList.remove('visible');
+            });
+
+
+            // --- INITIALIZATION ---
+            renderGifts();
+        });
+    </script>
+</body>
+</html>
